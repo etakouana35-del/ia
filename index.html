@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Ets GOOD DAV NET - Serveur de cours</title>
+<style>
+body {font-family: Arial, sans-serif; margin:0; padding:0; background:#0B1E44; color:white;}
+header {text-align:center; padding:20px; background:#091633;}
+header img {width:60px; vertical-align:middle; margin-right:10px;}
+h1,h2,h3 {margin:5px;}
+button {background:#FFD700;color:#0B1E44;border:none;padding:10px 20px;margin:10px;border-radius:8px;font-weight:bold;cursor:pointer;}
+button:hover {background:white; color:#0B1E44;}
+.hidden {display:none;}
+.container {padding:20px; text-align:center;}
+.course-row {display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin-top:20px;}
+.course {background:white; color:black; padding:15px; border-radius:12px; width:250px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.3); transition:0.3s;}
+.course:hover {transform:scale(1.05); box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+.course img {width:220px; height:130px; object-fit:cover; border-radius:8px;}
+input, textarea {padding:8px; border-radius:5px; border:none; width:90%; margin:6px;}
+.download-btn {background:#0B1E44; color:white; padding:8px 12px; border-radius:5px;}
+.download-btn:hover {background:#FFD700; color:#0B1E44;}
+iframe.player {width:80%; height:380px; border:none; margin-top:15px;}
+footer {margin-top:30px; font-size:14px;}
+table {width:90%; margin:auto; border-collapse:collapse;}
+th, td {padding:8px; border:1px solid #FFD700; color:black;}
+th {background:#FFD700;}
+</style>
+</head>
+<body>
+
+<header>
+<img src="https://i.ibb.co/kgkStLB6/Image1.jpg" alt="Logo">
+<h1>Ets GOOD DAV NET</h1>
+<h2>SERVEUR DE COURS INFORMATIQUE</h2>
+</header>
+
+<div class="container" id="welcome">
+<p>Bureautique · Développement web · Programmation web</p>
+<button onclick="showRegister()">Créer un compte étudiant</button>
+<button onclick="showLogin()">Connexion étudiant</button>
+<button onclick="showAdminLogin()">Admin</button>
+
+<!-- VIDEO AUTOPLAY LOOP -->
+<iframe class="player"
+src="https://www.youtube.com/embed/oYBjKP48aR4?autoplay=1&mute=1&loop=1&playlist=oYBjKP48aR4"
+allow="autoplay; encrypted-media; fullscreen">
+</iframe>
+
+<footer>FORMATEUR : PDG ETAKOUANA DAVID</footer>
+</div>
+
+<!-- INSCRIPTION -->
+<div class="container hidden" id="register">
+<h2>Créer un compte étudiant</h2>
+Email:<br><input id="regEmail" type="email"><br>
+Mot de passe:<br><input id="regPass" type="password"><br>
+<button onclick="register()">Créer compte</button>
+<button onclick="backWelcome()">Retour</button>
+<p id="regMsg"></p>
+</div>
+
+<!-- LOGIN ETUDIANT -->
+<div class="container hidden" id="login">
+<h2>Connexion étudiant</h2>
+Email:<br><input id="loginEmail" type="email"><br>
+Mot de passe:<br><input id="loginPass" type="password"><br>
+<button onclick="login()">Connexion</button>
+<button onclick="backWelcome()">Retour</button>
+<p id="loginMsg"></p>
+</div>
+
+<!-- LOGIN ADMIN -->
+<div class="container hidden" id="adminLogin">
+<h2>Connexion Administrateur</h2>
+Mot de passe:<br><input id="adminPass" type="password"><br>
+<button onclick="adminLogin()">Connexion</button>
+<button onclick="backWelcome()">Retour</button>
+<p id="adminMsg"></p>
+</div>
+
+<!-- HOME ETUDIANT -->
+<div class="container hidden" id="home">
+<h2>Bienvenue <span id="userName"></span></h2>
+<button onclick="logout()">Déconnexion</button>
+<h3>Nos Cours</h3>
+<div class="course-row" id="coursesContainer"></div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="container hidden" id="adminPanel">
+<h2>Admin Panel</h2>
+
+<h3>Ajouter un Cours</h3>
+<input id="cTitle" placeholder="Nom du cours"><br>
+<textarea id="cDesc" placeholder="Description"></textarea><br>
+<input id="cImage" placeholder="Lien image"><br>
+<input id="cFile" placeholder="Nom du fichier"><br>
+<button onclick="addCourse()">Publier</button><br><br>
+
+<h3>Cours existants</h3>
+<table id="adminCourses">
+<tr><th>ID</th><th>Nom</th><th>Action</th></tr>
+</table>
+
+<h3>Téléchargement sécurisé</h3>
+<input id="newDownloadPass" placeholder="Nouveau code"><button onclick="changeDownloadPass()">Changer</button><br><br>
+
+<button onclick="backWelcome()">Retour accueil</button>
+<p id="adminMsg2"></p>
+</div>
+
+<script>
+// ===== DONNÉES =====
+let users = [];
+let courses = [
+    {title:"Cours Python", description:"Introduction à Python", image:"https://i.ibb.co/2kXfQ3c/python.jpg", file:"python.pdf"},
+    {title:"Cours HTML", description:"Bases du HTML", image:"https://i.ibb.co/f8Tn5Md/html.jpg", file:"html.pdf"},
+    {title:"Cours JS", description:"Javascript moderne", image:"https://i.ibb.co/4J1q7V8/js.jpg", file:"js.pdf"}
+];
+let downloadPassword = "52522";
+let currentUser = null;
+const ADMIN_PASSWORD = "95391036";
+
+// ===== UI =====
+function hideAll() {
+    document.querySelectorAll('.container').forEach(c=>c.classList.add('hidden'));
+}
+function backWelcome() {
+    hideAll();
+    document.getElementById('welcome').classList.remove('hidden');
+}
+function showRegister(){ hideAll(); document.getElementById('register').classList.remove('hidden'); }
+function showLogin(){ hideAll(); document.getElementById('login').classList.remove('hidden'); }
+function showAdminLogin(){ hideAll(); document.getElementById('adminLogin').classList.remove('hidden'); }
+
+// ===== ETUDIANT =====
+function register(){
+    const email=document.getElementById('regEmail').value;
+    const pass=document.getElementById('regPass').value;
+    if(!email||!pass){ document.getElementById('regMsg').innerText = "Tous les champs requis"; return; }
+    users.push({email,password:pass});
+    document.getElementById('regMsg').innerText = "Compte créé ! Connectez-vous.";
+}
+function login(){
+    const email=document.getElementById('loginEmail').value;
+    const pass=document.getElementById('loginPass').value;
+    let u = users.find(u=>u.email===email && u.password===pass);
+    if(u){ currentUser=email; showHome(); }
+    else document.getElementById('loginMsg').innerText="Erreur de connexion";
+}
+function logout(){ currentUser=null; backWelcome(); }
+
+// ===== HOME =====
+function showHome(){
+    hideAll();
+    document.getElementById('home').classList.remove('hidden');
+    document.getElementById('userName').innerText=currentUser;
+    renderCourses();
+}
+function renderCourses(){
+    let container=document.getElementById('coursesContainer');
+    container.innerHTML="";
+    courses.forEach((c,i)=>{
+        let div=document.createElement('div');
+        div.className = 'course';
+        div.innerHTML = `
+            <h3>${c.title}</h3>
+            <img src="${c.image}" alt="Cours">
+            <p>${c.description}</p>
+            <button class="download-btn" onclick="downloadCourse(${i})">Télécharger</button>
+        `;
+        container.appendChild(div);
+    });
+}
+function downloadCourse(i){
+    let code = prompt("Entrez le code de téléchargement :");
+    if(code===downloadPassword) alert(`Téléchargement simulé : ${courses[i].file}`);
+    else alert("Mot de passe incorrect");
+}
+
+// ===== ADMIN =====
+function adminLogin(){
+    let pass=document.getElementById('adminPass').value;
+    if(pass===ADMIN_PASSWORD){ hideAll(); document.getElementById('adminPanel').classList.remove('hidden'); renderAdminCourses(); }
+    else document.getElementById('adminMsg').innerText="Mot de passe incorrect";
+}
+function addCourse(){
+    let t=document.getElementById('cTitle').value;
+    let d=document.getElementById('cDesc').value;
+    let i=document.getElementById('cImage').value;
+    let f=document.getElementById('cFile').value;
+    if(!t||!d||!i||!f){ document.getElementById('adminMsg2').innerText="Tous les champs requis"; return; }
+    courses.push({title:t,description:d,image:i,file:f});
+    renderAdminCourses(); renderCourses();
+}
+function renderAdminCourses(){
+    let table = document.getElementById('adminCourses');
+    table.innerHTML = `<tr><th>ID</th><th>Nom</th><th>Action</th></tr>`;
+    courses.forEach((c,i)=>{
+        let row = table.insertRow();
+        row.insertCell(0).innerText=i;
+        row.insertCell(1).innerText=c.title;
+        row.insertCell(2).innerHTML = `<button onclick="editCourse(${i})">Modifier</button>
+                                     <button onclick="deleteCourse(${i})">Supprimer</button>`;
+    });
+}
+function deleteCourse(i){ if(confirm("Supprimer ce cours ?")){ courses.splice(i,1); renderAdminCourses(); renderCourses(); }}
+function editCourse(i){
+    let nt=prompt("Nouveau titre:",courses[i].title);
+    let nd=prompt("Nouvelle description:",courses[i].description);
+    let ni=prompt("Nouvelle image URL:",courses[i].image);
+    let nf=prompt("Nouveau fichier:",courses[i].file);
+    if(nt&&nd&&ni&&nf){ courses[i]={title:nt,description:nd,image:ni,file:nf}; renderAdminCourses(); renderCourses();}
+}
+function changeDownloadPass(){ let p=document.getElementById('newDownloadPass').value; if(p){ downloadPassword=p; alert("Mot de passe changé !"); }}
+</script>
+
+</body>
+</html>
